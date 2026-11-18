@@ -1,4 +1,4 @@
-
+// JJAY Bank : CSCI 377 Team Project - Anthony Remolina & Cheickna Konte
 #include <iostream>
 #include <fstream>
 #include <string>
