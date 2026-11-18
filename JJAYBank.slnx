@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="JJAYBank/JJAYBank.vcxproj" Id="54f583b3-51f6-476b-856a-6c7794106fdb" />
+</Solution>
