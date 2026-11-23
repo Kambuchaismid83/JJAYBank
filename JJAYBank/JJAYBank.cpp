@@ -51,6 +51,39 @@ int linearSearch(const vector<Account>& arr, const string& target) {
     return -1;                 // went through everyone, not found
 }
 
+// Merge two sorted halves: arr[left..mid] and arr[mid+1..right]
+void merge(vector<Account>& arr, int left, int mid, int right) {
+    vector<Account> temp;                      // empty pile to build the merged result
+    int i = left;                              // pointer into the left half
+    int j = mid + 1;                           // pointer into the right half
+
+    while (i <= mid && j <= right) {           // while both halves still have cards
+        if (arr[i].balance <= arr[j].balance) {
+            temp.push_back(arr[i]);            // left card is smaller, take it
+            i++;
+        }
+        else {
+            temp.push_back(arr[j]);            // right card is smaller, take it
+            j++;
+        }
+    }
+    while (i <= mid) { temp.push_back(arr[i]); i++; }   // leftovers from left half
+    while (j <= right) { temp.push_back(arr[j]); j++; }   // leftovers from right half
+
+    for (int k = 0; k < (int)temp.size(); k++) {          // copy merged pile back
+        arr[left + k] = temp[k];
+    }
+}
+
+// Merge sort: split in half, sort each half, merge them
+void mergeSort(vector<Account>& arr, int left, int right) {
+    if (left >= right) return;                 // 0 or 1 account = already sorted
+    int mid = left + (right - left) / 2;       // middle position
+    mergeSort(arr, left, mid);                 // sort left half
+    mergeSort(arr, mid + 1, right);            // sort right half
+    merge(arr, left, mid, right);              // combine them
+}
+
 int main() {
     vector<Account> accounts;
 
@@ -102,6 +135,7 @@ int main() {
         cout << "1. Show first 5 accounts" << endl;
         cout << "2. Sort by balance (insertion sort, 10,000 accounts)" << endl;
         cout << "3. Search by CUNY ID (linear search)" << endl;
+        cout << "4. Sort by balance (merge sort)" << endl;
         cout << "0. Exit" << endl;
         cout << "Choose: ";
 
@@ -147,6 +181,27 @@ int main() {
             }
             cout << "Search took " << ms << " ms" << endl;
         }
+
+        else if (choice == 4) {
+            // same 10,000 accounts as insertion sort, for a fair comparison
+            vector<Account> sample(accounts.begin(), accounts.begin() + 10000);
+            auto start = chrono::high_resolution_clock::now();
+            mergeSort(sample, 0, (int)sample.size() - 1);
+            auto end = chrono::high_resolution_clock::now();
+            double ms = chrono::duration<double, milli>(end - start).count();
+            cout << "Merge sort on 10,000 accounts: " << ms << " ms" << endl;
+
+            // now ALL 1,000,000 (insertion sort could never do this in time)
+            vector<Account> all = accounts;
+            start = chrono::high_resolution_clock::now();
+            mergeSort(all, 0, (int)all.size() - 1);
+            end = chrono::high_resolution_clock::now();
+            ms = chrono::duration<double, milli>(end - start).count();
+            cout << "Merge sort on 1,000,000 accounts: " << ms << " ms" << endl;
+            cout << "Lowest:  "; printAccount(all[0]);
+            cout << "Highest: "; printAccount(all[all.size() - 1]);
+        }
+
         else if (choice != 0) {
             cout << "Invalid choice." << endl;
         }
