@@ -11,7 +11,7 @@ using namespace std;
 
 struct Account {
     string customerID;    // from CSV, like CUST-0000001
-    string cunyID;        // random JJAY ID we generate (Cheickna's part)
+    int cunyID;           // random 8 digit CUNY ID we generate (Cheickna's part)
     string firstName;
     string lastName;
     string ssn;
@@ -42,7 +42,7 @@ void printAccount(const Account& a) {
 }
 
 // Linear search: check every account, one by one, until the CUNY ID matches
-int linearSearch(const vector<Account>& arr, const string& target) {
+int linearSearch(const vector<Account>& arr, int target) {
     for (int k = 0; k < (int)arr.size(); k++) {
         if (arr[k].cunyID == target) {
             return k;          // found it, return its position
@@ -90,7 +90,7 @@ int main() {
     // ----- Cheickna's ID generator -----
     mt19937 generator(377);   // fixed seed = same IDs every run
     uniform_int_distribution<int> distribution(10000000, 99999999);
-    unordered_set<string> usedIDs;
+    unordered_set<int> usedIDs;
 
     // ----- Open the CSV -----
     ifstream file("customers.csv");
@@ -116,10 +116,10 @@ int main() {
         a.balance = stod(balanceText);            // text -> number
 
         // give this student a unique CUNY ID
-        string newID;
+        int newID;
         do {
-            newID = to_string(distribution(generator));
-        } while (usedIDs.count(newID) > 0);       // try again if already used
+            newID = distribution(generator);       // random 8-digit number
+        } while (usedIDs.count(newID) > 0);        // try again if already used
         usedIDs.insert(newID);
         a.cunyID = newID;
 
@@ -164,9 +164,14 @@ int main() {
             cout << "Highest: "; printAccount(sample[9999]);
         }
         else if (choice == 3) {
-            string target;
+            int target;
             cout << "Enter CUNY ID (example: 20663572): ";
-            cin >> target;
+            if (!(cin >> target)) {                // typed letters instead of numbers
+                cin.clear();
+                cin.ignore(1000, '\n');
+                cout << "CUNY IDs are numbers only." << endl;
+                continue;
+            }
 
             auto start = chrono::high_resolution_clock::now();
             int index = linearSearch(accounts, target);
