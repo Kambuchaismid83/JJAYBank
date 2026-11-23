@@ -118,7 +118,7 @@ int main() {
         // give this student a unique CUNY ID
         string newID;
         do {
-            newID = "JJAY-TEST-" + to_string(distribution(generator));
+            newID = to_string(distribution(generator));
         } while (usedIDs.count(newID) > 0);       // try again if already used
         usedIDs.insert(newID);
         a.cunyID = newID;
@@ -134,7 +134,7 @@ int main() {
         cout << endl << "===== JJAY BANK =====" << endl;
         cout << "1. Show first 5 accounts" << endl;
         cout << "2. Sort by balance (insertion sort, 10,000 accounts)" << endl;
-        cout << "3. Search by CUNY ID (linear search)" << endl;
+		cout << "3. Search by CUNY ID (linear search)" << endl;
         cout << "4. Sort by balance (merge sort)" << endl;
         cout << "0. Exit" << endl;
         cout << "Choose: ";
@@ -165,7 +165,7 @@ int main() {
         }
         else if (choice == 3) {
             string target;
-            cout << "Enter CUNY ID (example: JJAY-TEST-20663572): ";
+            cout << "Enter CUNY ID (example: 20663572): ";
             cin >> target;
 
             auto start = chrono::high_resolution_clock::now();
