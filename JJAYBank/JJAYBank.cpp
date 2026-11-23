@@ -109,6 +109,29 @@ void mergeSort(vector<Account>& arr, int left, int right) {
     merge(arr, left, mid, right);              // combine them
 }
 
+// Partition (CLRS): pivot = last element. Smaller/equal go left, bigger go right.
+int partitionByBalance(vector<Account>& arr, int p, int r) {
+    double pivot = arr[r].balance;        // pivot = last account's balance
+    int i = p - 1;                        // end of the "smaller" zone
+    for (int j = p; j < r; j++) {         // look at every account except the pivot
+        if (arr[j].balance <= pivot) {
+            i++;
+            swap(arr[i], arr[j]);         // move it into the "smaller" zone
+        }
+    }
+    swap(arr[i + 1], arr[r]);             // put the pivot right after the smaller zone
+    return i + 1;                         // pivot's final spot (q)
+}
+
+// Quicksort: partition, then sort the left side and right side
+void quickSort(vector<Account>& arr, int p, int r) {
+    if (p < r) {
+        int q = partitionByBalance(arr, p, r);
+        quickSort(arr, p, q - 1);         // left of pivot
+        quickSort(arr, q + 1, r);         // right of pivot
+    }
+}
+
 int main() {
     vector<Account> accounts;
 
@@ -166,6 +189,7 @@ int main() {
 		cout << "3. Search by CUNY ID (linear search)" << endl;
         cout << "4. Sort by balance (merge sort)" << endl;
         cout << "5. Search by CUNY ID (linear vs binary)" << endl;
+        cout << "6. Sort by balance (quicksort)" << endl;
         cout << "0. Exit" << endl;
         cout << "Choose: ";
 
@@ -267,6 +291,24 @@ int main() {
             }
             cout << "Linear search: " << linUs << " microseconds" << endl;
             cout << "Binary search: " << binUs << " microseconds" << endl;
+        }
+
+        else if (choice == 6) {
+            vector<Account> sample(accounts.begin(), accounts.begin() + 10000);
+            auto start = chrono::high_resolution_clock::now();
+            quickSort(sample, 0, (int)sample.size() - 1);
+            auto end = chrono::high_resolution_clock::now();
+            double ms = chrono::duration<double, milli>(end - start).count();
+            cout << "Quicksort on 10,000 accounts: " << ms << " ms" << endl;
+
+            vector<Account> all = accounts;
+            start = chrono::high_resolution_clock::now();
+            quickSort(all, 0, (int)all.size() - 1);
+            end = chrono::high_resolution_clock::now();
+            ms = chrono::duration<double, milli>(end - start).count();
+            cout << "Quicksort on 1,000,000 accounts: " << ms << " ms" << endl;
+            cout << "Lowest:  "; printAccount(all[0]);
+            cout << "Highest: "; printAccount(all[all.size() - 1]);
         }
 
         else if (choice != 0) {
