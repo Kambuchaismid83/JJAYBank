@@ -7,6 +7,7 @@
 #include <unordered_set>  // fast "have I seen this before?" list
 #include <iomanip>        // setprecision (show cents)
 #include <chrono>         // timing (stopwatch)
+#include <algorithm>      // sort()
 using namespace std;
 
 struct Account {
@@ -49,6 +50,30 @@ int linearSearch(const vector<Account>& arr, int target) {
         }
     }
     return -1;                 // went through everyone, not found
+}
+
+// Rule for sorting by CUNY ID: x goes before y if x's ID is smaller
+bool compareByID(const Account& x, const Account& y) {
+    return x.cunyID < y.cunyID;
+}
+
+// Binary search: list MUST be sorted by CUNY ID
+int binarySearch(const vector<Account>& arr, int target) {
+    int low = 0;                          // left edge of where it could be
+    int high = (int)arr.size() - 1;       // right edge
+    while (low <= high) {                 // while there's still a range left
+        int mid = low + (high - low) / 2; // check the middle
+        if (arr[mid].cunyID == target) {
+            return mid;                   // found it
+        }
+        else if (arr[mid].cunyID < target) {
+            low = mid + 1;                // too small, throw away left half
+        }
+        else {
+            high = mid - 1;               // too big, throw away right half
+        }
+    }
+    return -1;                            // range ran out, not found
 }
 
 // Merge two sorted halves: arr[left..mid] and arr[mid+1..right]
@@ -128,6 +153,10 @@ int main() {
 
     cout << fixed << setprecision(2);
 
+    // Copy of the list sorted by CUNY ID (binary search needs this)
+    vector<Account> byID = accounts;
+    sort(byID.begin(), byID.end(), compareByID);
+
     // ----- MENU -----
     int choice = -1;
     while (choice != 0) {                      // keep showing the menu until user picks 0
@@ -136,6 +165,7 @@ int main() {
         cout << "2. Sort by balance (insertion sort, 10,000 accounts)" << endl;
 		cout << "3. Search by CUNY ID (linear search)" << endl;
         cout << "4. Sort by balance (merge sort)" << endl;
+        cout << "5. Search by CUNY ID (linear vs binary)" << endl;
         cout << "0. Exit" << endl;
         cout << "Choose: ";
 
@@ -205,6 +235,38 @@ int main() {
             cout << "Merge sort on 1,000,000 accounts: " << ms << " ms" << endl;
             cout << "Lowest:  "; printAccount(all[0]);
             cout << "Highest: "; printAccount(all[all.size() - 1]);
+        }
+
+        else if (choice == 5) {
+            int target;
+            cout << "Enter CUNY ID (example: 20663572): ";
+            if (!(cin >> target)) {
+                cin.clear();
+                cin.ignore(1000, '\n');
+                cout << "CUNY IDs are numbers only." << endl;
+                continue;
+            }
+
+            // Linear search on the normal list
+            auto start = chrono::high_resolution_clock::now();
+            int linIndex = linearSearch(accounts, target);
+            auto end = chrono::high_resolution_clock::now();
+            double linUs = chrono::duration<double, micro>(end - start).count();
+
+            // Binary search on the sorted-by-ID list
+            start = chrono::high_resolution_clock::now();
+            int binIndex = binarySearch(byID, target);
+            end = chrono::high_resolution_clock::now();
+            double binUs = chrono::duration<double, micro>(end - start).count();
+
+            if (linIndex == -1 || binIndex == -1) {
+                cout << "No account found." << endl;
+            }
+            else {
+                cout << "Found: "; printAccount(byID[binIndex]);
+            }
+            cout << "Linear search: " << linUs << " microseconds" << endl;
+            cout << "Binary search: " << binUs << " microseconds" << endl;
         }
 
         else if (choice != 0) {
