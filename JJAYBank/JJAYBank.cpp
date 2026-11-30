@@ -9,6 +9,7 @@
 #include <iomanip>        // setprecision (show cents)
 #include <chrono>         // timing (stopwatch)
 #include <algorithm>      // sort()
+#include <cmath>          // llround (round to whole number)
 using namespace std;
 
 struct Account {
@@ -314,6 +315,48 @@ void quickSort(vector<Account>& arr, int p, int r) {
 	}
 }
 
+// Radix sort (LSD): sorts by balance one digit at a time, from the last digit to the first.
+// Each round uses counting sort with 10 buckets (digits 0-9).
+void radixSort(vector<Account>& arr) {
+	int n = (int)arr.size();
+	if (n == 0) return;
+
+	// 1. Turn every balance into whole cents (7344.35 -> 734435)
+	vector<long long> cents(n);
+	long long maxCents = 0;
+	for (int i = 0; i < n; i++) {
+		cents[i] = llround(arr[i].balance * 100);
+		if (cents[i] > maxCents) maxCents = cents[i];   // remember the biggest
+	}
+
+	vector<Account> outA(n);       // temp list for accounts
+	vector<long long> outC(n);     // temp list for cents
+
+	// 2. One round per digit place: ones, tens, hundreds...
+	for (long long place = 1; maxCents / place > 0; place *= 10) {
+		int count[10] = { 0 };     // 10 buckets, digits 0-9
+
+		// count how many accounts have each digit
+		for (int i = 0; i < n; i++) {
+			int digit = (cents[i] / place) % 10;
+			count[digit]++;
+		}
+		// running total: tells us where each bucket ends
+		for (int d = 1; d < 10; d++) {
+			count[d] += count[d - 1];
+		}
+		// put each account in its spot (go backwards so ties stay in order)
+		for (int i = n - 1; i >= 0; i--) {
+			int digit = (cents[i] / place) % 10;
+			count[digit]--;
+			outA[count[digit]] = arr[i];
+			outC[count[digit]] = cents[i];
+		}
+		arr.swap(outA);            // the sorted-by-this-digit list becomes the main list
+		cents.swap(outC);
+	}
+}
+
 // Read a key without displaying it
 string getMaskedSSN() {
 	string ssn = "";
@@ -395,11 +438,8 @@ int main() {
 	while (choice != 0) {                      // keep showing the menu until user picks 0
 		cout << endl << "===== JJAY BANK =====" << endl;
 		cout << "1. Show first 5 accounts" << endl;
-		cout << "2. Sort by balance (insertion sort, 10,000 accounts)" << endl;
-		cout << "3. Search by CUNY ID (linear search)" << endl;
-		cout << "4. Sort by balance (merge sort)" << endl;
+		cout << "2. Compare sorts (Insertion vs Quick vs Radix)" << endl;
 		cout << "5. Search by CUNY ID (linear vs binary)" << endl;
-		cout << "6. Sort by balance (quicksort)" << endl;
 		cout << "7. Login with SSN" << endl;  // My SSN login feature
 		cout << "8. Create Account" << endl;  // Create account
 		cout << "9. Delete Account" << endl;  // Delete account
@@ -420,59 +460,54 @@ int main() {
 			}
 		}
 		else if (choice == 2) {
-			vector<Account> sample(accounts.begin(), accounts.begin() + 10000);
-			auto start = chrono::high_resolution_clock::now();
-			insertionSort(sample);
-			auto end = chrono::high_resolution_clock::now();
-			double ms = chrono::duration<double, milli>(end - start).count();
-
-			cout << "Sorted 10,000 accounts in " << ms << " ms" << endl;
-			cout << "Lowest:  "; printAccount(sample[0]);
-			cout << "Highest: "; printAccount(sample[9999]);
-		}
-		else if (choice == 3) {
-			int target;
-			cout << "Enter CUNY ID (example: 20663572): ";
-			if (!(cin >> target)) {                // typed letters instead of numbers
+			int n;
+			cout << "How many accounts? (10000, 100000, or 1000000): ";
+			if (!(cin >> n) || n < 1 || n >(int)accounts.size()) {
 				cin.clear();
 				cin.ignore(1000, '\n');
-				cout << "CUNY IDs are numbers only." << endl;
+				cout << "Invalid number." << endl;
 				continue;
 			}
 
-			auto start = chrono::high_resolution_clock::now();
-			int index = linearSearch(accounts, target);
-			auto end = chrono::high_resolution_clock::now();
-			double ms = chrono::duration<double, milli>(end - start).count();
+			cout << "\nSorting " << n << " accounts by balance..." << endl;
 
-			if (index == -1) {
-				cout << "No account found." << endl;
+			// ----- Insertion sort (only small sizes, it's O(n^2)) -----
+			if (n <= 10000) {
+				vector<Account> a1(accounts.begin(), accounts.begin() + n);
+				auto start = chrono::high_resolution_clock::now();
+				insertionSort(a1);
+				auto end = chrono::high_resolution_clock::now();
+				double ms = chrono::duration<double, milli>(end - start).count();
+				cout << "Insertion sort: " << ms << " ms" << endl;
 			}
 			else {
-				cout << "Found: "; printAccount(accounts[index]);
+				cout << "Insertion sort: skipped (O(n^2) would take too long)" << endl;
 			}
-			cout << "Search took " << ms << " ms" << endl;
-		}
 
-		else if (choice == 4) {
-			// same 10,000 accounts as insertion sort, for a fair comparison
-			vector<Account> sample(accounts.begin(), accounts.begin() + 10000);
+			// ----- Quicksort -----
+			vector<Account> a2(accounts.begin(), accounts.begin() + n);
 			auto start = chrono::high_resolution_clock::now();
-			mergeSort(sample, 0, (int)sample.size() - 1);
+			quickSort(a2, 0, n - 1);
 			auto end = chrono::high_resolution_clock::now();
 			double ms = chrono::duration<double, milli>(end - start).count();
-			cout << "Merge sort on 10,000 accounts: " << ms << " ms" << endl;
+			cout << "Quicksort:      " << ms << " ms" << endl;
 
-			// now ALL 1,000,000 (insertion sort could never do this in time)
-			vector<Account> all = accounts;
+			// ----- Radix sort -----
+			vector<Account> a3(accounts.begin(), accounts.begin() + n);
 			start = chrono::high_resolution_clock::now();
-			mergeSort(all, 0, (int)all.size() - 1);
+			radixSort(a3);
 			end = chrono::high_resolution_clock::now();
 			ms = chrono::duration<double, milli>(end - start).count();
-			cout << "Merge sort on 1,000,000 accounts: " << ms << " ms" << endl;
-			cout << "Lowest:  "; printAccount(all[0]);
-			cout << "Highest: "; printAccount(all[all.size() - 1]);
+			cout << "Radix sort:     " << ms << " ms" << endl;
+
+			// Proof they're correct: both should show the same lowest/highest
+			cout << "\nLowest:  "; printAccount(a3[0]);
+			cout << "Highest: "; printAccount(a3[n - 1]);
 		}
+
+		
+
+		
 
 		else if (choice == 5) {
 			int target;
@@ -506,23 +541,6 @@ int main() {
 			cout << "Binary search: " << binUs << " microseconds" << endl;
 		}
 
-		else if (choice == 6) {
-			vector<Account> sample(accounts.begin(), accounts.begin() + 10000);
-			auto start = chrono::high_resolution_clock::now();
-			quickSort(sample, 0, (int)sample.size() - 1);
-			auto end = chrono::high_resolution_clock::now();
-			double ms = chrono::duration<double, milli>(end - start).count();
-			cout << "Quicksort on 10,000 accounts: " << ms << " ms" << endl;
-
-			vector<Account> all = accounts;
-			start = chrono::high_resolution_clock::now();
-			quickSort(all, 0, (int)all.size() - 1);
-			end = chrono::high_resolution_clock::now();
-			ms = chrono::duration<double, milli>(end - start).count();
-			cout << "Quicksort on 1,000,000 accounts: " << ms << " ms" << endl;
-			cout << "Lowest:  "; printAccount(all[0]);
-			cout << "Highest: "; printAccount(all[all.size() - 1]);
-		}
 
 		else if (choice == 7) {
 			int index = loginBySSN(accounts);

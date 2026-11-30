@@ -1,6 +1,6 @@
-customer_id,first_name,last_name,ssn,city,state,account_type,balance
+customerID,firstName,lastName,ssn,city,state,accountType,balance
 CUST-0000001,Louise,Cunningham,736-32-1314,Fort Lauderdale,FL,savings,7344.35
-CUST-0000002,Hunter,Wallace,862-82-2882,Fort Myers,FL,checking,325.23
+CUST-0000002,Hunter,Wallace,862-82-2882,Fort Myers,FL,checking,335.23
 CUST-0000003,Ann,Li,875-20-9420,Grand Rapids,MI,checking,680.27
 CUST-0000004,Damian,Willis,613-89-1787,San Diego,CA,checking,1524.75
 CUST-0000005,Ellie,Carr,738-43-1586,Arlington,TX,checking,645.83
