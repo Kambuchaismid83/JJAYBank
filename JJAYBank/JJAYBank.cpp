@@ -10,6 +10,7 @@
 #include <chrono>         // timing (stopwatch)
 #include <algorithm>      // sort()
 #include <cmath>          // llround (round to whole number)
+#include <unordered_map>  // hash table for instant lookup
 using namespace std;
 
 struct Account {
@@ -433,13 +434,20 @@ int main() {
 	vector<Account> byID = accounts;
 	sort(byID.begin(), byID.end(), compareByID);
 
+	// Hash table: CUNY ID -> position in the list (built once, then lookups are instant)
+	unordered_map<int, int> idTable;
+	idTable.reserve(accounts.size());
+	for (int i = 0; i < (int)accounts.size(); i++) {
+		idTable[accounts[i].cunyID] = i;
+	}
+
 	// ----- MENU -----
 	int choice = -1;
 	while (choice != 0) {                      // keep showing the menu until user picks 0
 		cout << endl << "===== JJAY BANK =====" << endl;
 		cout << "1. Show first 5 accounts" << endl;
 		cout << "2. Compare sorts (Insertion vs Quick vs Radix)" << endl;
-		cout << "5. Search by CUNY ID (linear vs binary)" << endl;
+		cout << "5. Compare searches (Linear vs Binary vs Hash Table)" << endl;
 		cout << "7. Login with SSN" << endl;  // My SSN login feature
 		cout << "8. Create Account" << endl;  // Create account
 		cout << "9. Delete Account" << endl;  // Delete account
@@ -505,9 +513,6 @@ int main() {
 			cout << "Highest: "; printAccount(a3[n - 1]);
 		}
 
-		
-
-		
 
 		else if (choice == 5) {
 			int target;
@@ -519,26 +524,34 @@ int main() {
 				continue;
 			}
 
-			// Linear search on the normal list
+			// ----- Linear search -----
 			auto start = chrono::high_resolution_clock::now();
 			int linIndex = linearSearch(accounts, target);
 			auto end = chrono::high_resolution_clock::now();
 			double linUs = chrono::duration<double, micro>(end - start).count();
 
-			// Binary search on the sorted-by-ID list
+			// ----- Binary search (on the list sorted by ID) -----
 			start = chrono::high_resolution_clock::now();
 			int binIndex = binarySearch(byID, target);
 			end = chrono::high_resolution_clock::now();
 			double binUs = chrono::duration<double, micro>(end - start).count();
 
-			if (linIndex == -1 || binIndex == -1) {
+			// ----- Hash table search -----
+			start = chrono::high_resolution_clock::now();
+			auto it = idTable.find(target);
+			int hashIndex = (it != idTable.end()) ? it->second : -1;
+			end = chrono::high_resolution_clock::now();
+			double hashUs = chrono::duration<double, micro>(end - start).count();
+
+			if (linIndex == -1 || binIndex == -1 || hashIndex == -1) {
 				cout << "No account found." << endl;
 			}
 			else {
-				cout << "Found: "; printAccount(byID[binIndex]);
+				cout << "Found: "; printAccount(accounts[hashIndex]);
 			}
-			cout << "Linear search: " << linUs << " microseconds" << endl;
-			cout << "Binary search: " << binUs << " microseconds" << endl;
+			cout << "Linear search:     " << linUs << " microseconds" << endl;
+			cout << "Binary search:     " << binUs << " microseconds" << endl;
+			cout << "Hash table search: " << hashUs << " microseconds" << endl;
 		}
 
 
@@ -576,16 +589,21 @@ int main() {
 					}
 					else if (accountChoice == 4) {
 						int targetID;
-
 						cout << "Enter recipient CUNY ID: ";
 						cin >> targetID;
 
 						int recipientIndex = linearSearch(accounts, targetID);
 
 						if (recipientIndex == -1) {
-							cout << "Recipient account not found." << endl;
+							cout << "Recipient account not found. Please check the CUNY ID." << endl;
+						}
+						else if (recipientIndex == index) {
+							cout << "You cannot transfer money to your own account." << endl;
 						}
 						else {
+							cout << "Recipient found: " << accounts[recipientIndex].firstName
+								<< " " << accounts[recipientIndex].lastName
+								<< " (CUNY ID: " << accounts[recipientIndex].cunyID << ")" << endl;
 							transfer(accounts[index], accounts[recipientIndex], accounts);
 						}
 					}
