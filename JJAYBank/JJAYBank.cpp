@@ -25,6 +25,9 @@ struct Account {
 	double balance;      // money, as a number
 };
 
+//====================|
+//   INSERTION SORT   |  
+//====================|
 // Insertion sort: sorts accounts from lowest to highest balance
 void insertionSort(vector<Account>& arr) {
 	for (int j = 1; j < (int)arr.size(); j++) {
@@ -246,7 +249,9 @@ void deleteAccount(vector<Account>& accounts) {
 bool compareByID(const Account& x, const Account& y) {
 	return x.cunyID < y.cunyID;
 }
-
+//=====================|
+//    BINARY SEARCH    |
+//=====================|
 // Binary search: list MUST be sorted by CUNY ID
 int binarySearch(const vector<Account>& arr, int target) {
 	int low = 0;                          // left edge of where it could be
@@ -325,8 +330,9 @@ void quickSort(vector<Account>& arr, int p, int r) {
 	}
 }
 
-// Radix sort (LSD): sorts by balance one digit at a time, from the last digit to the first.
-// Each round uses counting sort with 10 buckets (digits 0-9).
+//================|
+//    RADIX SORT  |
+//================|
 void radixSort(vector<Account>& arr) {
 	int n = (int)arr.size();
 	if (n == 0) return;
@@ -443,7 +449,10 @@ int main() {
 	vector<Account> byID = accounts;
 	sort(byID.begin(), byID.end(), compareByID);
 
-	// Hash table: CUNY ID -> position in the list (built once, then lookups are instant)
+	//=====================|
+    //     HASH TABLE      |
+    //=====================|
+	// built once at start up
 	unordered_map<int, int> idTable;
 	idTable.reserve(accounts.size());
 	for (int i = 0; i < (int)accounts.size(); i++) {
@@ -553,27 +562,26 @@ int main() {
 				cout << "CUNY IDs are numbers only." << endl;
 				continue;
 			}
-						//=====================|
-						//    LINEAR SEARCH    |
-						//=====================|
+						//==========================|
+						//    LINEAR SEARCH TIMING  |
+						//==========================|
 						auto start = chrono::high_resolution_clock::now();
 						int linIndex = linearSearch(accounts, target);
 						auto end = chrono::high_resolution_clock::now();
 						double linUs = chrono::duration<double, micro>(end - start).count();
 
-						//=====================|
-						//    BINARY SEARCH    |
-						//=====================|
+						//==========================|
+						//    BINARY SEARCH TIMING  |
+						//==========================|
 						// ----- Binary search (on the list sorted by ID) -----
 						start = chrono::high_resolution_clock::now();
 						int binIndex = binarySearch(byID, target);
 						end = chrono::high_resolution_clock::now();
 						double binUs = chrono::duration<double, micro>(end - start).count();
 			
-			
-						//=====================|
-						//     HASH TABLE      |
-						//=====================|
+						//==========================|
+						//     HASH TABLE TIMING    |
+						//==========================|
 						start = chrono::high_resolution_clock::now();
 						auto it = idTable.find(target);
 						int hashIndex = (it != idTable.end()) ? it->second : -1;
@@ -672,6 +680,6 @@ int main() {
 			cout << "Invalid choice." << endl;
 		}
 	}
-	cout << "Goodbye!" << endl;
+	cout << "- Goodbye -" << endl;
 	return 0;
 }
