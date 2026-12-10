@@ -86,6 +86,8 @@ int loginBySSN(const vector<Account>& accounts) {
 	}
 	else {
 		cout << "Login successful!" << endl;
+		cout << "Welcome, " << accounts[index].firstName << " " << accounts[index].lastName << endl;
+		cout << "CUNY ID: " << accounts[index].cunyID << endl;
 	}
 
 	return index;
@@ -214,6 +216,7 @@ void createAccount(vector<Account>& accounts) {
 	newAccount.ssn = "";
 
 	accounts.push_back(newAccount);
+	saveAccounts(accounts);
 
 	cout << "\nAccount created successfully!" << endl;
 	cout << "Customer ID: " << newAccount.customerID << endl;
@@ -232,6 +235,7 @@ void deleteAccount(vector<Account>& accounts) {
 	}
 	else {
 		accounts.erase(accounts.begin() + index);
+		saveAccounts(accounts);
 		cout << "Account deleted successfully!" << endl;
 	}
 }
@@ -502,7 +506,7 @@ int main() {
 							insertionSort(a1);
 							auto end = chrono::high_resolution_clock::now();
 							double ms = chrono::duration<double, milli>(end - start).count();
-							cout << "[] Insertion sort: " << ms << " milliseconds" << endl;
+							cout << "[] Insertion sort: " << ms << " milliseconds (O(n^2))" << endl;
 						}
 						else {
 							cout << "[] Insertion sort: skipped (O(n^2) would take too long)" << endl;
@@ -516,7 +520,7 @@ int main() {
 						quickSort(a2, 0, n - 1);
 						auto end = chrono::high_resolution_clock::now();
 						double ms = chrono::duration<double, milli>(end - start).count();
-						cout << "[] Quicksort:      " << ms << " milliseconds" << endl;
+						cout << "[] Quicksort:      " << ms << " milliseconds (O(n log n))" << endl;
 			
 			
 						//========================|
@@ -527,7 +531,7 @@ int main() {
 						radixSort(a3);
 						end = chrono::high_resolution_clock::now();
 						ms = chrono::duration<double, milli>(end - start).count();
-						cout << "[] Radix sort:     " << ms << " milliseconds" << endl;
+						cout << "[] Radix sort:     " << ms << " milliseconds (O(d*n))" << endl;
 			
 						// Proof by printing the highest & lowest balance from the sorted list.
 						cout << "\nHighest: "; printAccount(a3[n - 1]);
