@@ -13,8 +13,8 @@ A terminal banking program that loads 1,000,000 customer accounts from a CSV and
 - Create and delete accounts
 
 ## How to run
-1. Unzip `customers.zip` so `customers.csv` is in the same folder as `JJAYBank.cpp`
-   (or run `python generate_customers.py` to make it).
+1. `customers.csv` is already in the JJAYBank folder
+   (or run `python generate_customers.py` to make a fresh one).
 2. Open the project in Visual Studio, set **Release** and **x64**.
 3. Press **Ctrl + F5**.
 
