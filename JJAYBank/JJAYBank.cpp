@@ -222,7 +222,7 @@ void createAccount(vector<Account>& accounts) {
 
 void deleteAccount(vector<Account>& accounts) {
 	int id;
-	cout << "Enter customer ID to delete: ";
+	cout << "Enter CUNY ID to delete: ";
 	cin >> id;
 
 	int index = linearSearch(accounts, id);
