@@ -680,6 +680,6 @@ int main() {
 			cout << "Invalid choice." << endl;
 		}
 	}
-	cout << "- Goodbye -" << endl;
+	cout << "                     - Goodbye -" << endl;
 	return 0;
 }
