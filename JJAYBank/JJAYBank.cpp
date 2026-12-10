@@ -38,12 +38,12 @@ void insertionSort(vector<Account>& arr) {
 	}
 }
 
-// Print one account on one line
+// Prints accounts (As many times as its called, for ex Option 1 prints 5 accounts)
 void printAccount(const Account& a) {
-	cout << a.cunyID << " | " << a.firstName << " " << a.lastName << " | "
-		<< a.city << ", " << a.state << " | " << a.accountType
-		<< " | $" << a.balance << endl;
-}
+			string name = a.firstName + " " + a.lastName;
+			string place = a.city + ", " + a.state;
+			cout << left << "CUNY ID: " << a.cunyID << " | " << setw(18) << name << " | " << setw(19) << place << " | " << setw(8) << a.accountType << " | " << "$" << a.balance <<endl;	
+	}
 
 // Linear search: check every account, one by one, until the CUNY ID matches
 int linearSearch(const vector<Account>& arr, int target) {
@@ -293,6 +293,9 @@ void mergeSort(vector<Account>& arr, int left, int right) {
 	merge(arr, left, mid, right);              // combine them
 }
 
+//===============|
+//    QUICKSORT  |
+//===============|
 // Partition (CLRS): pivot = last element. Smaller/equal go left, bigger go right.
 int partitionByBalance(vector<Account>& arr, int p, int r) {
 	double pivot = arr[r].balance;        // pivot = last account's balance
@@ -444,124 +447,161 @@ int main() {
 	// ----- MENU -----
 	int choice = -1;
 	while (choice != 0) {                      // keep showing the menu until user picks 0
-		cout << endl << "===== JJAY BANK =====" << endl;
-		cout << "1. Show first 5 accounts" << endl;
-		cout << "2. Compare sorts (Insertion vs Quick vs Radix)" << endl;
-		cout << "5. Compare searches (Linear vs Binary vs Hash Table)" << endl;
-		cout << "7. Login with SSN" << endl;  // My SSN login feature
-		cout << "8. Create Account" << endl;  // Create account
-		cout << "9. Delete Account" << endl;  // Delete account
-		cout << "0. Exit" << endl;
-		cout << "Choose: ";
+		cout << endl << "************************* = JJAY BANK = *************************" << endl;
+		cout << "*    1. Show the first 5 accounts                               *" << endl;
+		cout << "*    2. Compare Sorts via Balance (Insertion vs Quick vs Radix) *" << endl;
+		cout << "*    5. Compare Searches (Linear vs Binary vs Hash Table)       *" << endl;
+		cout << "*    7. Login with SSN                                          *" << endl;  // My SSN login feature
+		cout << "*    8. Create Account                                          *" << endl;  // Create account
+		cout << "*    9. Delete Account                                          *" << endl;  // Delete account
+		cout << "*    0. Exit                                                    *" << endl;
+		cout << "*****************************************************************" << endl;
+		cout << "     Choose:";
 
+		// Invalid input handling, if they typed letters instead.
 		if (!(cin >> choice)) {                // if they typed letters instead of a number
 			cin.clear();                       // reset the error
 			cin.ignore(1000, '\n');            // throw away the bad input
-			cout << "Please type a number." << endl;
+			cout << "               -- Numbers only! Try again --               " << endl;
 			choice = -1;
 			continue;                          // back to the top of the menu
 		}
-
+		//===============================|
+		//          OPTION 1             |
+		//===============================|
 		if (choice == 1) {
 			for (int i = 0; i < 5; i++) {
 				printAccount(accounts[i]);
 			}
 		}
+
+		//===============================|
+		//          OPTION 2             |
+		//===============================|
 		else if (choice == 2) {
 			int n;
 			cout << "How many accounts? (10000, 100000, or 1000000): ";
-			if (!(cin >> n) || n < 1 || n >(int)accounts.size()) {
+			if (!(cin >> n) || n < 1 || n >(int)accounts.size()) {       //Error handling if invalid number of accounts, ex -28
 				cin.clear();
 				cin.ignore(1000, '\n');
-				cout << "Invalid number." << endl;
+				cout << endl;
+				cout << "                   -- Invalid selection! --               " << endl;
 				continue;
 			}
 
-			cout << "\nSorting " << n << " accounts by balance..." << endl;
+						cout << "\nSorting " << n << " accounts by Balance.......................................please wait..........." << endl;
+						cout << "----------------------------------------------------------------------------------------------" << endl;
 
-			// ----- Insertion sort (only small sizes, it's O(n^2)) -----
-			if (n <= 10000) {
-				vector<Account> a1(accounts.begin(), accounts.begin() + n);
-				auto start = chrono::high_resolution_clock::now();
-				insertionSort(a1);
-				auto end = chrono::high_resolution_clock::now();
-				double ms = chrono::duration<double, milli>(end - start).count();
-				cout << "Insertion sort: " << ms << " ms" << endl;
-			}
-			else {
-				cout << "Insertion sort: skipped (O(n^2) would take too long)" << endl;
-			}
+						//=====================================================|
+						//   INSERTION SORT TIMING + TOO BIG NUMBER HANDLING   |  
+						//=====================================================|
+						// Insertion sort (only small sizes, it's O(n^2))
+						if (n <= 10000) {                                     
+							vector<Account> a1(accounts.begin(), accounts.begin() + n);
+							auto start = chrono::high_resolution_clock::now();
+							insertionSort(a1);
+							auto end = chrono::high_resolution_clock::now();
+							double ms = chrono::duration<double, milli>(end - start).count();
+							cout << "[] Insertion sort: " << ms << " milliseconds" << endl;
+						}
+						else {
+							cout << "[] Insertion sort: skipped (O(n^2) would take too long)" << endl;
+						}
+			
+						//======================|
+						//    QUICKSORT TIMING  |
+						//======================|
+						vector<Account> a2(accounts.begin(), accounts.begin() + n);
+						auto start = chrono::high_resolution_clock::now();
+						quickSort(a2, 0, n - 1);
+						auto end = chrono::high_resolution_clock::now();
+						double ms = chrono::duration<double, milli>(end - start).count();
+						cout << "[] Quicksort:      " << ms << " milliseconds" << endl;
+			
+			
+						//========================|
+						//    RADIX SORT TIMING   |
+						//========================|
+						vector<Account> a3(accounts.begin(), accounts.begin() + n);
+						start = chrono::high_resolution_clock::now();
+						radixSort(a3);
+						end = chrono::high_resolution_clock::now();
+						ms = chrono::duration<double, milli>(end - start).count();
+						cout << "[] Radix sort:     " << ms << " milliseconds" << endl;
+			
+						// Proof by printing the highest & lowest balance from the sorted list.
+						cout << "\nHighest: "; printAccount(a3[n - 1]);
+						cout << "Lowest:  "; printAccount(a3[0]);
+						cout << "----------------------------------------------------------------------------------------------" << endl;
+						cout << endl;
+					}
 
-			// ----- Quicksort -----
-			vector<Account> a2(accounts.begin(), accounts.begin() + n);
-			auto start = chrono::high_resolution_clock::now();
-			quickSort(a2, 0, n - 1);
-			auto end = chrono::high_resolution_clock::now();
-			double ms = chrono::duration<double, milli>(end - start).count();
-			cout << "Quicksort:      " << ms << " ms" << endl;
-
-			// ----- Radix sort -----
-			vector<Account> a3(accounts.begin(), accounts.begin() + n);
-			start = chrono::high_resolution_clock::now();
-			radixSort(a3);
-			end = chrono::high_resolution_clock::now();
-			ms = chrono::duration<double, milli>(end - start).count();
-			cout << "Radix sort:     " << ms << " ms" << endl;
-
-			// Proof they're correct: both should show the same lowest/highest
-			cout << "\nLowest:  "; printAccount(a3[0]);
-			cout << "Highest: "; printAccount(a3[n - 1]);
-		}
-
-
+		//===============================|
+		//          OPTION 5             |
+		//===============================|
 		else if (choice == 5) {
 			int target;
-			cout << "Enter CUNY ID (example: 20663572): ";
+			cout << "\nEnter CUNY ID (example: 20663572): ";
 			if (!(cin >> target)) {
 				cin.clear();
 				cin.ignore(1000, '\n');
 				cout << "CUNY IDs are numbers only." << endl;
 				continue;
 			}
+						//=====================|
+						//    LINEAR SEARCH    |
+						//=====================|
+						auto start = chrono::high_resolution_clock::now();
+						int linIndex = linearSearch(accounts, target);
+						auto end = chrono::high_resolution_clock::now();
+						double linUs = chrono::duration<double, micro>(end - start).count();
 
-			// ----- Linear search -----
-			auto start = chrono::high_resolution_clock::now();
-			int linIndex = linearSearch(accounts, target);
-			auto end = chrono::high_resolution_clock::now();
-			double linUs = chrono::duration<double, micro>(end - start).count();
-
-			// ----- Binary search (on the list sorted by ID) -----
-			start = chrono::high_resolution_clock::now();
-			int binIndex = binarySearch(byID, target);
-			end = chrono::high_resolution_clock::now();
-			double binUs = chrono::duration<double, micro>(end - start).count();
-
-			// ----- Hash table search -----
-			start = chrono::high_resolution_clock::now();
-			auto it = idTable.find(target);
-			int hashIndex = (it != idTable.end()) ? it->second : -1;
-			end = chrono::high_resolution_clock::now();
-			double hashUs = chrono::duration<double, micro>(end - start).count();
-
-			if (linIndex == -1 || binIndex == -1 || hashIndex == -1) {
-				cout << "No account found." << endl;
-			}
-			else {
-				cout << "Found: "; printAccount(accounts[hashIndex]);
-			}
-			cout << "Linear search:     " << linUs << " microseconds" << endl;
-			cout << "Binary search:     " << binUs << " microseconds" << endl;
-			cout << "Hash table search: " << hashUs << " microseconds" << endl;
-		}
-
-
+						//=====================|
+						//    BINARY SEARCH    |
+						//=====================|
+						// ----- Binary search (on the list sorted by ID) -----
+						start = chrono::high_resolution_clock::now();
+						int binIndex = binarySearch(byID, target);
+						end = chrono::high_resolution_clock::now();
+						double binUs = chrono::duration<double, micro>(end - start).count();
+			
+			
+						//=====================|
+						//     HASH TABLE      |
+						//=====================|
+						start = chrono::high_resolution_clock::now();
+						auto it = idTable.find(target);
+						int hashIndex = (it != idTable.end()) ? it->second : -1;
+						end = chrono::high_resolution_clock::now();
+						double hashUs = chrono::duration<double, micro>(end - start).count();
+			
+						if (linIndex == -1 || binIndex == -1 || hashIndex == -1) {
+							cout << "----------------------------------------------------------------------------------------------" << endl;
+							cout << "|                                   -- No account found! --                                  |" << endl;
+							cout << "----------------------------------------------------------------------------------------------" << endl;
+						}
+						else {
+							cout << "----------------------------------------------------------------------------------------------" << endl;
+							cout << "|                                     -- Student found! --                                   |" << endl;
+							cout << "----------------------------------------------------------------------------------------------" << endl;
+							printAccount(accounts[hashIndex]);
+						}
+						cout << "[] Linear search:     " << linUs << " microseconds" << endl;
+						cout << "[] Binary search:     " << binUs << " microseconds" << endl;
+						cout << "[] Hash table search: " << hashUs << " microseconds" << endl;
+						cout << "----------------------------------------------------------------------------------------------" << endl << endl;
+					}
+			
+		//===============================|
+		//          OPTION 7             |
+		//===============================|	
 		else if (choice == 7) {
 			int index = loginBySSN(accounts);
 
 			if (index != -1) {
 				int accountChoice = -1;
 
-				while (accountChoice != 0) {
+	while (accountChoice != 0) {
 					cout << "\n===== ACCOUNT MENU =====" << endl;
 					cout << "1. Check Balance" << endl;
 					cout << "2. Deposit" << endl;

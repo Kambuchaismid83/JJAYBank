@@ -1,5 +1,5 @@
 customerID,firstName,lastName,ssn,city,state,accountType,balance
-CUST-0000001,Louise,Cunningham,736-32-1314,Fort Lauderdale,FL,savings,7344.35
+CUST-0000001,Louise,Cunningham,736-32-1314,Fort Lauderdale,FL,savings,7334.35
 CUST-0000002,Hunter,Wallace,862-82-2882,Fort Myers,FL,checking,335.23
 CUST-0000003,Ann,Li,875-20-9420,Grand Rapids,MI,checking,680.27
 CUST-0000004,Damian,Willis,613-89-1787,San Diego,CA,checking,1524.75
@@ -3184,7 +3184,7 @@ CUST-0003182,Thelma,Aguilar,773-06-7228,Falls Church,VA,savings,7942.01
 CUST-0003183,Emilia,Rogers,804-94-9728,Des Moines,IA,savings,597.39
 CUST-0003184,Dean,Mendoza,080-45-3576,Saint Petersburg,FL,savings,23252.66
 CUST-0003185,Bentley,Baker,803-60-2465,Frederick,MD,checking,3433.28
-CUST-0003186,Kyle,Crawford,418-56-7687,Waterbury,CT,savings,143.94
+CUST-0003186,Kyle,Crawford,418-56-7687,Waterbury,CT,savings,153.94
 CUST-0003187,James,Ramos,343-50-7937,Columbia,MO,savings,2403.73
 CUST-0003188,Edward,Phillips,151-63-2661,Vancouver,WA,checking,220.24
 CUST-0003189,Grayson,Harrison,861-02-6195,Las Vegas,NV,checking,41283.78
