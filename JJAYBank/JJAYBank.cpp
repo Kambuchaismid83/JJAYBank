@@ -98,7 +98,9 @@ void checkBalance(const Account& account) {
 	cout << "\nCurrent balance: $"
 		<< account.balance << endl;
 }
-// // Save all account information and updated balances to customers.csv
+//===========================================
+//Rewrites the entire CSV after every change |
+//===========================================
 void saveAccounts(const vector<Account>& accounts) {
 	ofstream file("customers.csv");
 
@@ -121,7 +123,7 @@ void saveAccounts(const vector<Account>& accounts) {
 	}
 
 	file.close();
-	cout << "Accounts saved successfully!" << endl;
+	cout << "Accounts saved successfully!" << endl << endl;
 }
 
 void deposit(Account& account, vector<Account>& accounts) {
@@ -231,7 +233,7 @@ void deleteAccount(vector<Account>& accounts) {
 	int index = linearSearch(accounts, id);
 
 	if (index == -1) {
-		cout << "Account not found." << endl;
+		cout << "   - Account not found -   " << endl;
 	}
 	else {
 		accounts.erase(accounts.begin() + index);
@@ -451,15 +453,15 @@ int main() {
 	// ----- MENU -----
 	int choice = -1;
 	while (choice != 0) {                      // keep showing the menu until user picks 0
-		cout << endl << "************************* = JJAY BANK = *************************" << endl;
-		cout << "*    1. Show the first 5 accounts                               *" << endl;
-		cout << "*    2. Compare Sorts via Balance (Insertion vs Quick vs Radix) *" << endl;
-		cout << "*    5. Compare Searches (Linear vs Binary vs Hash Table)       *" << endl;
-		cout << "*    7. Login with SSN                                          *" << endl;  // My SSN login feature
-		cout << "*    8. Create Account                                          *" << endl;  // Create account
-		cout << "*    9. Delete Account                                          *" << endl;  // Delete account
-		cout << "*    0. Exit                                                    *" << endl;
-		cout << "*****************************************************************" << endl;
+		cout << endl << "************************* = JJAY BANK = **********************************" << endl;
+		cout << "*    1. Show the first 5 accounts                                        *" << endl;
+		cout << "*    2. Compare Sorts via Balance (Insertion vs Quick vs Radix)          *" << endl;
+		cout << "*    5. Compare Searches via CUNY ID(Linear vs Binary vs Hash Table)     *" << endl;
+		cout << "*    7. Login with SSN                                                   *" << endl;  // My SSN login feature
+		cout << "*    8. Create Account                                                   *" << endl;  // Create account
+		cout << "*    9. Delete Account                                                   *" << endl;  // Delete account
+		cout << "*    0. Exit                                                             *" << endl;
+		cout << "**************************************************************************" << endl;
 		cout << "     Choose:";
 
 		// Invalid input handling, if they typed letters instead.
@@ -499,8 +501,7 @@ int main() {
 						//=====================================================|
 						//   INSERTION SORT TIMING + TOO BIG NUMBER HANDLING   |  
 						//=====================================================|
-						// Insertion sort (only small sizes, it's O(n^2))
-						if (n <= 10000) {                                     
+						if (n <= 10000) {       //Insertion sort LIMIT, because its O(n^2).                            
 							vector<Account> a1(accounts.begin(), accounts.begin() + n);
 							auto start = chrono::high_resolution_clock::now();
 							insertionSort(a1);
