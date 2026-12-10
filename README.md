@@ -41,7 +41,7 @@ JJAY Bank is a terminal banking program that loads 1,000,000 customer accounts f
 ## Algorithms
 - **Insertion sort** – O(n²): slides each account left into place. Only run up to 10,000 accounts.
 - **Quicksort** – O(n log n) average: splits around a pivot (last element) and sorts each side.
-- **Radix sort** – O(d·n): sorts balances in cents one digit at a time using 10 buckets (d = 7).
+- **Radix sort** – O(d*n): sorts balances in cents one digit at a time using 10 buckets (d = 7).
 - **Linear search** – O(n): checks every account one by one.
 - **Binary search** – O(log n): halves a copy of the list sorted by CUNY ID each step.
 - **Hash table** – O(1) average: `unordered_map` jumps straight to the account by CUNY ID.
